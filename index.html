@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Multiverse Character Prompt Generator v2</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fantasy: {
+                            dark: '#0a0a0f',
+                            panel: '#15161e',
+                            red: '#e63946',
+                            gold: '#f4a261',
+                            blue: '#4a90e2',
+                            slime: '#5abcf3',
+                            border: '#2a2d3d',
+                            green: '#2ecc71',
+                            purple: '#9b59b6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --panel: #15161e;
+            --border: #2a2d3d;
+            --text: #e0e0e0;
+            --slime: #5abcf3;
+            --gold: #f4a261;
+            --red: #e63946;
+            --green: #2ecc71;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        .glass-panel:hover {
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+        }
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #a8b2d1;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.02em;
+        }
+        select,
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            background-color: #0d0e14;
+            border: 1px solid #3a3f58;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        select:focus,
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--slime);
+            box-shadow: 0 0 0 3px rgba(90, 188, 243, 0.15);
+        }
+        .custom-input-container {
+            margin-top: 0.4rem;
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3a3f58;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--slime);
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        optgroup {
+            color: var(--gold);
+            font-weight: bold;
+            background: #0d0e14;
+        }
+        optgroup option {
+            color: #fff;
+            font-weight: normal;
+        }
+        .btn-generate {
+            background: linear-gradient(135deg, #4a90e2 0%, #5abcf3 100%);
+            transition: all 0.25s ease;
+            color: white;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(90, 188, 243, 0.45);
+        }
+        .btn-generate:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 12px rgba(90, 188, 243, 0.3);
+        }
+        .btn-random {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            transition: all 0.25s ease;
+            color: white;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .btn-random:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(162, 155, 254, 0.45);
+        }
+        .btn-random:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 12px rgba(162, 155, 254, 0.3);
+        }
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem 0.9rem;
+            background: #1a1c26;
+            border: 1px dashed var(--slime);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .checkbox-wrapper:hover {
+            background: #1f222e;
+            border-color: #7ec8f5;
+        }
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: var(--slime);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            margin: 0.15rem;
+        }
+        .tag-slime {
+            background: rgba(90, 188, 243, 0.2);
+            color: #7ec8f5;
+        }
+        .tag-wow {
+            background: rgba(244, 162, 97, 0.2);
+            color: #f4a261;
+        }
+        .tag-dnd {
+            background: rgba(230, 57, 70, 0.2);
+            color: #e63946;
+        }
+        .output-area {
+            background: #0b0c0f;
+            border-radius: 10px;
+            border: 1px solid #2a2d3d;
+            padding: 1rem;
+            min-height: 180px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2ecc71;
+            color: #fff;
+            padding: 0.8rem 1.4rem;
+            border-radius: 10px;
+            font-weight: 700;
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.4);
+            pointer-events: none;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        @media (max-width: 768px) {
+            .glass-panel {
+                border-radius: 10px;
+                padding: 1rem !important;
+            }
+            select,
+            input[type="text"] {
+                font-size: 0.82rem;
+                padding: 0.5rem 0.6rem;
+            }
+            label {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6 lg:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-6 md:mb-8">
+            <h1 class="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-400 to-fantasy-slime mb-2 leading-tight">
+                <i class="fas fa-meteor mr-2 text-fantasy-slime"></i>Multiverse Forge
+            </h1>
+            <p class="text-gray-400 font-medium text-sm md:text-base">
+                D&D <span class="text-gray-600">×</span> WoW <span class="text-gray-600">×</span> TenSura (Slime) —
+                <span class="tag tag-slime">Anime</span>
+                <span class="tag tag-wow">MMORPG</span>
+                <span class="tag tag-dnd">Tabletop</span>
+                Character Prompt Generator
+            </p>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+            <!-- Col 1: Identity & Anatomy -->
+            <div class="glass-panel p-5 border-t-4 border-fantasy-slime">
+                <div class="section-title"><i class="fas fa-dna text-fantasy-slime"></i> Ras & Anatomi</div>
+
+                <div class="input-group mb-3">
+                    <label>Gender</label>
+                    <select id="gender" onchange="checkCustom('gender')">
+                        <option value="Male">Laki-laki (Male)</option>
+                        <option value="Female">Perempuan (Female)</option>
+                        <option value="Androgynous">Androgini (Genderless / Slime)</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="gender-custom" class="custom-input-container"><input type="text"
+                            placeholder="Masukkan gender custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Ras Utama</label>
+                    <select id="race" onchange="checkCustom('race')">
+                        <optgroup label="✨ TenSura (Slime Isekai)">
+                            <option value="True Demon Lord (Majin)">True Demon Lord (Majin)</option>
+                            <option value="Kijin (Ogre Mage)">Kijin (Ogre bertanduk Jepang)</option>
+                            <option value="Oni (Divine Ogre)">Oni (Evolusi Kijin, aura dewa)</option>
+                            <option value="Dragonewt">Dragonewt (Manusia naga bersayap)</option>
+                            <option value="Hobgoblin">Hobgoblin (Kekar proporsional)</option>
+                            <option value="Slime (Humanoid Form)">Slime Humanoid (Rambut kebiruan)</option>
+                            <option value="Direwolf (Lycanthrope)">Direwolf Lycanthrope</option>
+                            <option value="Dryad">Dryad (Roh pohon elegan)</option>
+                            <option value="High Human (Enlightened)">High Human (Manusia tercerahkan)</option>
+                        </optgroup>
+                        <optgroup label="⚔️ World of Warcraft">
+                            <option value="Orc">Orc (Kulit hijau/coklat, bertaring)</option>
+                            <option value="Tauren">Tauren (Minotaur raksasa)</option>
+                            <option value="Troll">Troll (Taring & telinga panjang)</option>
+                            <option value="Worgen">Worgen (Manusia Serigala)</option>
+                            <option value="Pandaren">Pandaren (Manusia Panda)</option>
+                            <option value="Undead Forsaken">Undead / Forsaken (Mayat hidup)</option>
+                            <option value="Draenei">Draenei (Kulit biru, kaki bertungkai)</option>
+                            <option value="Night Elf">Night Elf (Tinggi, kulit ungu/biru)</option>
+                            <option value="Blood Elf">Blood Elf (Mata hijau bercahaya)</option>
+                            <option value="Zandalari Troll">Zandalari Troll (Tegap, emas)</option>
+                            <option value="Void Elf">Void Elf (Kulit ungu gelap, void)</option>
+                        </optgroup>
+                        <optgroup label="🎲 Dungeons & Dragons">
+                            <option value="Human">Human (Manusia)</option>
+                            <option value="Dwarf">Dwarf (Pendek kekar berjanggut)</option>
+                            <option value="High Elf">High Elf (Elegan D&D)</option>
+                            <option value="Drow">Drow / Dark Elf (Abu gelap, rambut putih)</option>
+                            <option value="Tiefling">Tiefling (Tanduk iblis, ekor)</option>
+                            <option value="Dragonborn">Dragonborn (Naga humanoid bersisik)</option>
+                            <option value="Half-Orc">Half-Orc (Taring bawah, tangguh)</option>
+                            <option value="Gnome">Gnome (Sangat kecil, cerdas)</option>
+                            <option value="Halfling">Halfling (Hobbit)</option>
+                            <option value="Tabaxi">Tabaxi (Manusia Kucing)</option>
+                            <option value="Goliath">Goliath (Raksasa, kulit abu-abu)</option>
+                            <option value="Aasimar">Aasimar (Malaikat, mata bercahaya)</option>
+                            <option value="Firbolg">Firbolg (Raksasa hutan, lembut)</option>
+                            <option value="Kenku">Kenku (Manusia Gagak)</option>
+                            <option value="Lizardfolk">Lizardfolk (Kadal humanoid)</option>
+                        </optgroup>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="race-custom" class="custom-input-container"><input type="text"
+                            placeholder="Masukkan ras custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Bentuk Badan</label>
+                    <select id="bodyType" onchange="checkCustom('bodyType')">
+                        <option value="Athletic and toned">Atletis & Kencang</option>
+                        <option value="Slim and agile">Ramping & Gesit</option>
+                        <option value="Heavily muscular and bulky">Sangat Berotot & Besar</option>
+                        <option value="Chubby and soft">Gemuk & Berisi</option>
+                        <option value="Tall and slender">Tinggi & Langsing</option>
+                        <option value="Petite and compact">Kecil & Mungil</option>
+                        <option value="Hunched and imposing">Bungkuk & Mengintimidasi</option>
+                        <option value="Curvy and voluptuous">Berlekuk & Voluptuous</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="bodyType-custom" class="custom-input-container"><input type="text"
+                            placeholder="Bentuk badan custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Rambut & Kepala</label>
+                    <select id="hair" onchange="checkCustom('hair')">
+                        <option value="Short messy hair">Pendek Berantakan</option>
+                        <option value="Long flowing hair braided with beads">Panjang dianyam manik-manik</option>
+                        <option value="Wild spiky hair (anime style)">Jabrik Liar (Spiky anime)</option>
+                        <option value="Bald with intricate glowing runic tattoos">Botak, tato rune bercahaya</option>
+                        <option value="Thick dreadlocks with gold rings">Gimbal tebal + cincin emas</option>
+                        <option value="Elegant high ponytail">Ponytail tinggi elegan</option>
+                        <option value="Horns adorned with jewelry">Tanduk dihiasi perhiasan</option>
+                        <option value="Flowing silver hair with streaks of color">Rambut perak bergaris warna</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="hair-custom" class="custom-input-container"><input type="text"
+                            placeholder="Deskripsi rambut..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Mata & Wajah</label>
+                    <select id="eyesFace" onchange="checkCustom('eyesFace')">
+                        <option value="Piercing sharp eyes, confident expression">Mata tajam, percaya diri</option>
+                        <option value="Glowing magical eyes without pupils">Mata sihir bercahaya tanpa pupil</option>
+                        <option value="Blind clouded eyes, scarred face">Mata buta keruh, wajah penuh luka</option>
+                        <option value="Soft kind eyes, gentle warm smile">Mata lembut, senyum hangat</option>
+                        <option value="Fierce glowing red eyes, wicked demonic grin">Mata merah buas, seringai iblis</option>
+                        <option value="Heterochromia eyes (different colors), stoic expression">Heterochromia, wajah
+                            datar</option>
+                        <option value="Sleepy half-closed eyes, bored expression">Mata sayu, ekspresi bosan</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="eyesFace-custom" class="custom-input-container"><input type="text"
+                            placeholder="Detail wajah/mata..."></div>
+                </div>
+            </div>
+
+            <!-- Col 2: Class & Equipment -->
+            <div class="glass-panel p-5 border-t-4 border-fantasy-red">
+                <div class="section-title"><i class="fas fa-khanda text-fantasy-red"></i> Kelas & Perlengkapan</div>
+
+                <div class="input-group mb-3">
+                    <label>Kelas Utama</label>
+                    <select id="mainClass" onchange="updateSubclassesAndGear()">
+                        <optgroup label="Melee & Tanks">
+                            <option value="Warrior">Warrior / Fighter</option>
+                            <option value="Paladin">Paladin</option>
+                            <option value="Death Knight">Death Knight (WoW)</option>
+                            <option value="Barbarian">Barbarian</option>
+                            <option value="Rogue">Rogue / Assassin</option>
+                            <option value="Demon Hunter">Demon Hunter (WoW)</option>
+                            <option value="Samurai">Samurai (TenSura / Kijin)</option>
+                            <option value="Monk">Monk</option>
+                            <option value="Blood Hunter">Blood Hunter (D&D)</option>
+                        </optgroup>
+                        <optgroup label="Ranged & Magic">
+                            <option value="Hunter">Hunter / Ranger</option>
+                            <option value="Mage">Mage / Wizard</option>
+                            <option value="Warlock">Warlock</option>
+                            <option value="Priest">Priest / Cleric</option>
+                            <option value="Shaman">Shaman</option>
+                            <option value="Druid">Druid</option>
+                            <option value="Sorcerer">Sorcerer (D&D)</option>
+                            <option value="Artificer">Artificer (D&D)</option>
+                            <option value="Evoker">Evoker (WoW)</option>
+                            <option value="Bard">Bard</option>
+                            <option value="Necromancer">Necromancer</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Spesialisasi / Sub-Class</label>
+                    <select id="subClass" onchange="checkCustom('subClass')">
+                    </select>
+                    <div id="subClass-custom" class="custom-input-container"><input type="text"
+                            placeholder="Spesialisasi custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Pakaian / Armor</label>
+                    <select id="clothing" onchange="checkCustom('clothing')">
+                    </select>
+                    <div id="clothing-custom" class="custom-input-container"><input type="text"
+                            placeholder="Detail armor custom..."></div>
+                </div>
+
+                <!-- Adopt Costume -->
+                <div class="input-group mb-3">
+                    <label><i class="fas fa-camera-retro text-yellow-400"></i> Referensi Visual</label>
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" id="adoptCostumeCheckbox">
+                        <span class="text-sm font-medium text-gray-200">Gunakan Kostum dari Gambar Upload</span>
+                    </label>
+                    <p class="text-xs text-gray-500 mt-1">Prompt akan menyuruh AI meniru pakaian dari gambar referensi.
+                    </p>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Senjata</label>
+                    <select id="weapon" onchange="checkCustom('weapon')">
+                    </select>
+                    <div id="weapon-custom" class="custom-input-container"><input type="text"
+                            placeholder="Senjata custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Aksesoris Kosmetik</label>
+                    <select id="accessory" onchange="checkCustom('accessory')">
+                        <option value="None">Tanpa Aksesoris</option>
+                        <option value="Massive asymmetrical shoulder guard (WoW style)">Shoulder Guard Raksasa WoW
+                        </option>
+                        <option value="Tattered hooded cloak billowing dramatically">Jubah Bertudung Dramatis</option>
+                        <option value="Round wire-rimmed magical glasses">Kacamata Bulat Magis</option>
+                        <option value="Mysterious half-mask covering lower face">Topeng Separuh Wajah</option>
+                        <option value="Floating glowing runes orbiting around body">Rune Sihir Melayang</option>
+                        <option value="Small glowing fairy companion hovering nearby">Peri Bercahaya Pendamping</option>
+                        <option value="Intricate golden jewelry and bangles">Perhiasan Emas Rumit</option>
+                        <option value="Bone necklace and tribal trophies">Kalung Tulang & Trofi</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="accessory-custom" class="custom-input-container"><input type="text"
+                            placeholder="Aksesoris custom..."></div>
+                </div>
+            </div>
+
+            <!-- Col 3: Environment, Style & Vibe -->
+            <div class="glass-panel p-5 border-t-4 border-fantasy-purple">
+                <div class="section-title"><i class="fas fa-palette text-fantasy-purple"></i> Environment & Gaya Seni
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Background / Environment</label>
+                    <select id="environment" onchange="checkCustom('environment')">
+                        <optgroup label="Alam & Lanskap">
+                            <option value="Mystical ancient forest with glowing flora">Hutan kuno mistis bercahaya
+                            </option>
+                            <option value="Snow-capped mountain peak at sunrise">Puncak gunung bersalju saat fajar
+                            </option>
+                            <option value="Desert oasis under twin moons">Oasis gurun di bawah dua bulan</option>
+                            <option value="Stormy cliffside overlooking a raging sea">Tebing badai di atas laut ganas
+                            </option>
+                            <option value="Floating islands in a crystal-clear sky">Pulau terapung di langit jernih
+                            </option>
+                        </optgroup>
+                        <optgroup label="Urban & Ruins">
+                            <option value="Medieval fantasy tavern interior, warm firelight">Interior kedai fantasi abad
+                                pertengahan</option>
+                            <option value="Ancient crumbling temple ruins, vines overgrown">Reruntuhan kuil kuno ditumbuhi
+                                tanaman</option>
+                            <option value="Dark gothic cathedral with stained glass windows">Katedral gotik gelap dengan
+                                kaca patri</option>
+                            <option value="Bustling magic academy library">Perpustakaan akademi sihir yang ramai</option>
+                            <option value="Underworld demonic throne room, lava glow">Ruang tahta iblis bawah tanah
+                            </option>
+                        </optgroup>
+                        <optgroup label="Abstract & Dramatic">
+                            <option value="Simple clean studio background, character focus">Background studio bersih
+                                (fokus karakter)</option>
+                            <option value="Void of swirling cosmic energy and stars">Kekosongan energi kosmik & bintang
+                            </option>
+                            <option value="Battle-scarred arena with cheering crowd">Arena penuh luka pertempuran</option>
+                            <option value="Ethereal dreamscape with floating particles">Alam mimpi eteris</option>
+                        </optgroup>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="environment-custom" class="custom-input-container"><input type="text"
+                            placeholder="Background custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Gaya Seni (Art Style)</label>
+                    <select id="artStyle" onchange="checkCustom('artStyle')">
+                        <option value="Anime style, smooth cel shading, crisp clean lineart, vibrant colors">Anime (Cel
+                            Shading, Bersih)</option>
+                        <option value="Semi-realistic digital painting, detailed textures, dramatic lighting">Semi-Realistis
+                            Digital Painting</option>
+                        <option value="High fantasy oil painting style, baroque composition, rich colors">Fantasi Lukisan
+                            Cat Minyak (Baroque)</option>
+                        <option value="Dark gritty concept art, high contrast, moody atmosphere">Konsep Art Gelap &
+                            Gritty</option>
+                        <option value="Studio Ghibli inspired, soft watercolor, dreamy atmosphere">Ghibli (Watercolor
+                            Lembut)</option>
+                        <option value="Comic book style, bold outlines, dynamic angles, pop colors">Komik (Garis Tebal,
+                            Pop)</option>
+                        <option value="3D rendered cinematic, unreal engine 5 quality, photorealistic">3D Cinematic
+                            (Unreal Engine 5)</option>
+                        <option value="Manhwa/Webtoon style, clean digital, soft gradients">Manhwa / Webtoon Korea
+                        </option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="artStyle-custom" class="custom-input-container"><input type="text"
+                            placeholder="Gaya seni custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Sudut Kamera</label>
+                    <select id="cameraAngle" onchange="checkCustom('cameraAngle')">
+                        <option value="Full body shot, 3/4 angle, character centered">Full Body, 3/4 Angle</option>
+                        <option value="Dynamic low angle, looking up, heroic perspective">Low Angle Heroik (Melihat ke
+                            atas)</option>
+                        <option value="Close-up portrait, chest up, detailed face focus">Close-up Portrait (Dada ke atas)
+                        </option>
+                        <option value="Wide shot, character small in vast landscape">Wide Shot (Karakter kecil di lanskap)
+                        </option>
+                        <option value="Action shot, Dutch tilt, motion blur">Action Shot, Dutch Tilt</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="cameraAngle-custom" class="custom-input-container"><input type="text"
+                            placeholder="Sudut kamera custom..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Pencahayaan (Lighting)</label>
+                    <select id="lighting" onchange="checkCustom('lighting')">
+                        <option value="Dramatic rim lighting from behind, golden hour glow">Rim Light Dramatis, Golden
+                            Hour</option>
+                        <option value="Soft diffused ambient lighting, overcast sky">Cahaya Ambient Lembut, Mendung
+                        </option>
+                        <option value="Harsh top-down light, deep shadows, chiaroscuro">Chiaroscuro (Bayangan Tajam)
+                        </option>
+                        <option value="Neon magical glow from within the scene">Cahaya Neon Magis dari dalam scene
+                        </option>
+                        <option value="Moonlight casting long eerie shadows">Cahaya Bulan, Bayangan Panjang</option>
+                        <option value="Warm firelight flickering on the character">Cahaya Api Hangat</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="lighting-custom" class="custom-input-container"><input type="text"
+                            placeholder="Pencahayaan custom..."></div>
+                </div>
+            </div>
+
+            <!-- Col 4: Alignment, Pose & Output -->
+            <div class="glass-panel p-5 border-t-4 border-fantasy-gold flex flex-col">
+                <div class="section-title"><i class="fas fa-theater-masks text-fantasy-gold"></i> Alignment & Pose</div>
+
+                <div class="input-group mb-3">
+                    <label>Alignment (Moral & Aura)</label>
+                    <select id="alignment" onchange="checkCustom('alignment')">
+                        <option value="Lawful Good"
+                        data-vibe="heroic posture, soft holy light from above, righteous aura, warm golden glow">Lawful
+                        Good (Cahaya Suci, Heroik)</option>
+                        <option value="Neutral Good"
+                        data-vibe="friendly demeanor, bright natural lighting, pleasant warm atmosphere">Neutral Good
+                        (Hangat, Bersahabat)</option>
+                        <option value="Chaotic Good"
+                        data-vibe="rebellious smirk, dynamic wind, bright colorful energy, freedom">Chaotic Good (Angin,
+                        Energik, Bebas)</option>
+                        <option value="Lawful Neutral"
+                        data-vibe="strict stoic posture, balanced symmetrical lighting, aura of order and judgment">Lawful
+                        Neutral (Tegas, Tertib, Hakim)</option>
+                        <option value="True Neutral"
+                        data-vibe="calm observant expression, perfectly balanced ambient lighting, harmony">True Neutral
+                        (Tenang, Harmoni)</option>
+                        <option value="Chaotic Neutral"
+                        data-vibe="wild unpredictable grin, chaotic sparks of magic, untamed freedom">Chaotic Neutral
+                        (Liar, Bebas, Chaos)</option>
+                        <option value="Lawful Evil"
+                        data-vibe="imposing tyrant posture, dramatic shadows from below, cold dominating aura">Lawful Evil
+                        (Tiran, Bayangan Dramatis)</option>
+                        <option value="Neutral Evil"
+                        data-vibe="sinister selfish smile, dark moody lighting, grim and calculating atmosphere">Neutral
+                        Evil (Licik, Suram, Egois)</option>
+                        <option value="Chaotic Evil"
+                        data-vibe="bloodthirsty menacing glare, harsh high-contrast lighting, demonic destructive aura">
+                        Chaotic Evil (Iblis, Haus Darah, Destruktif)</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="alignment-custom" class="custom-input-container"><input type="text"
+                            placeholder="Deskripsikan aura & vibe..."></div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <label>Pose & Aksi</label>
+                    <select id="pose" onchange="checkCustom('pose')">
+                        <optgroup label="Combat & Action">
+                            <option value="Dynamic mid-swing attack pose, weapon drawn, motion lines">Pose Menyerang
+                                Dinamis</option>
+                            <option value="Casting a powerful spell, hands crackling with energy, floating debris">Merapalkan
+                                Sihir Besar</option>
+                            <option value="Defensive stance, shield raised, bracing for impact">Kuda-kuda Bertahan</option>
+                            <option value="Mid-air leaping strike, highly dynamic, cape flowing">Serangan Lompat (Mid-air)
+                            </option>
+                        </optgroup>
+                        <optgroup label="RP & Character">
+                            <option value="Sitting on an ornate throne, legs crossed, looking down regally">Duduk di Tahta
+                                Megah</option>
+                            <option value="Drunk in a tavern, holding a massive tankard, laughing sloppily">Mabuk di Kedai,
+                                Tertawa</option>
+                            <option value="Sitting by a campfire, sharpening weapon, tired but watchful">Duduk Api Unggun,
+                                Mengasah Senjata</option>
+                            <option value="Reading an ancient tome, glasses on, curious expression">Membaca Kitab Kuno, Penasaran</option>
+                            <option value="Arms crossed, leaning against a wall, cool and aloof">Bersandar Dingin, Tangan
+                                Disilangkan</option>
+                        </optgroup>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="pose-custom" class="custom-input-container"><input type="text"
+                            placeholder="Deskripsikan pose..."></div>
+                </div>
+
+                <!-- Quality Booster -->
+                <div class="input-group mb-3">
+                    <label>Kualitas Output</label>
+                    <select id="qualityLevel">
+                        <option value="masterpiece, best quality, highly detailed, 8K, intricate details">Ultra High
+                            Quality (8K, Masterpiece)</option>
+                        <option value="high quality, detailed, sharp focus, 4K">High Quality (4K, Detail)</option>
+                        <option value="good quality, clean, standard resolution">Standard Quality</option>
+                    </select>
+                </div>
+
+                <!-- Negative Prompt -->
+                <div class="input-group mb-3">
+                    <label>Negative Prompt (Opsional)</label>
+                    <textarea id="negativePrompt" rows="2"
+                    placeholder="Hal yang TIDAK ingin muncul...&#10;Contoh: ugly, deformed, extra limbs, blurry, watermark, text, bad anatomy"
+                style="resize: vertical; font-size:0.8rem;"></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-auto space-y-3 pt-3 border-t border-gray-700">
+                <button type="button" onclick="randomizeAll()"
+                class="w-full btn-random py-3 px-4 rounded-lg text-base shadow-lg">
+                <i class="fas fa-dice mr-2"></i>Randomize Semua (Gacha!)
+            </button>
+            <button type="button" onclick="generatePrompt()"
+            class="w-full btn-generate py-3 px-4 rounded-lg text-base shadow-lg">
+            <i class="fas fa-magic mr-2"></i>Generate Prompt
+        </button>
+        <button type="button" onclick="copyAllOutputs()"
+        class="w-full bg-gray-700 hover:bg-gray-600 text-white py-2.5 px-4 rounded-lg text-sm transition-colors font-semibold">
+        <i class="fas fa-copy mr-2"></i>Copy Semua Output
+    </button>
+</div>
+</div>
+</div>
+
+<!-- Output Area -->
+<div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- Text Prompt Output -->
+    <div class="glass-panel p-5 border-t-4 border-fantasy-green">
+        <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+            <h3 class="font-bold text-lg text-green-400"><i class="fas fa-comment-dots mr-2"></i>Prompt Gambar
+            (Copy-Paste ke AI)</h3>
+            <button onclick="copyText('textOutput')"
+            class="text-sm bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold transition-colors">
+            <i class="fas fa-copy mr-1"></i>Copy
+        </button>
+    </div>
+    <div class="output-area" id="textOutputContainer">
+        <p id="textOutput" class="text-gray-200 font-medium text-sm leading-relaxed whitespace-pre-wrap">Pilih
+        opsi lalu klik Generate.</p>
+    </div>
+    <p class="text-xs text-gray-500 mt-2"><i class="fas fa-info-circle mr-1"></i> Jika mencentang "Gunakan
+        Kostum dari Gambar", upload gambar referensi di Midjourney/DALL-E terlebih dahulu.</p>
+</div>
+
+<!-- JSON + Negative Output -->
+<div class="glass-panel p-5 border-t-4 border-fantasy-gold">
+    <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+        <h3 class="font-bold text-lg text-fantasy-gold"><i class="fas fa-code mr-2"></i>JSON Data & Negative
+        Prompt</h3>
+        <div class="flex gap-2 flex-wrap">
+            <button onclick="copyText('jsonOutput')"
+            class="text-sm bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold transition-colors">
+            <i class="fas fa-copy mr-1"></i>Copy JSON
+        </button>
+        <button onclick="copyText('negativeOutput')"
+        class="text-sm bg-red-800 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold transition-colors">
+        <i class="fas fa-ban mr-1"></i>Copy Negative
+    </button>
+</div>
+</div>
+<div class="output-area" style="max-height:300px;">
+    <pre id="jsonOutput" class="text-blue-400 font-mono text-xs whitespace-pre-wrap">{}</pre>
+    <div class="border-t border-gray-700 mt-2 pt-2">
+        <span class="text-xs text-red-400 font-semibold">Negative Prompt:</span>
+        <pre id="negativeOutput"
+        class="text-red-300 font-mono text-xs whitespace-pre-wrap mt-1">(belum ada)</pre>
+    </div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast">
+    <i class="fas fa-check-circle mr-2"></i> <span id="toastMsg">Berhasil Disalin!</span>
+</div>
+
+<script>
+    // ==================== DATABASE KELAS (DIPERLUAS) ====================
+    const classData = {
+        "Warrior": {
+            subclasses: ["Champion (D&D)", "Battle Master (D&D)", "Eldritch Knight (D&D)", "Echo Knight",
+                "Rune Knight", "Arms (WoW)", "Fury (WoW)", "Protection (WoW)", "Gladiator", "Warlord"
+            ],
+            clothing: [
+                "Heavy spiked plate armor with battle scars",
+                "Massive WoW-style plate armor with oversized pauldrons",
+                "Gladiator bronze armor revealing scars and muscles",
+                "Chainmail and thick leather padding, practical and worn",
+                "Black iron full plate with a tattered crimson cape"
+            ],
+            weapons: ["Massive Two-Handed Greatsword", "Dual wielded giant axes", "Broadsword and heavy Tower Shield",
+                "Halberd with a serrated blade", "Warhammer crackling with kinetic energy"
+            ]
+        },
+        "Paladin": {
+            subclasses: ["Oath of Devotion (D&D)", "Oath of Vengeance (D&D)", "Oathbreaker (D&D)",
+                "Retribution (WoW)", "Holy (WoW)", "Protection (WoW)", "Holy Knight (TenSura)",
+                "Oath of the Ancients", "Oath of Glory"
+            ],
+            clothing: [
+                "Shining golden full plate armor with flowing white cape",
+                "Holy Knight silver breastplate with glowing sacred symbols",
+                "Pristine silver armor radiating divine light",
+                "Dark spiky armor with tattered black cape (Oathbreaker)",
+                "Ceremonial gold-trimmed armor with a holy tabard"
+            ],
+            weapons: ["Glowing holy greatsword", "Heavy warhammer and radiant shield", "Silver lance and blessed shield",
+                "Glaive with a holy banner attached", "Mace of divine judgment"
+            ]
+        },
+        "Death Knight": {
+            subclasses: ["Blood (Vampiric)", "Frost (Ice)", "Unholy (Necrotic)", "Apocalypse", "San'layn"],
+            clothing: [
+                "Dark Saronite plate covered in skulls and glowing blue runes",
+                "Heavy jagged black armor with torn cape and permanent frost aura",
+                "Bone-white armor fused with necrotic energy"
+            ],
+            weapons: ["Glowing blue runeblade (Frostmourne style)", "Dual icy axes", "Massive unholy scythe",
+                "Corrupted greatsword dripping dark energy"
+            ]
+        },
+        "Barbarian": {
+            subclasses: ["Path of the Berserker", "Path of the Totem Warrior", "Path of the Zealot",
+                "Path of Wild Magic", "Path of the Beast", "Orcish Grunt", "Path of the Giant"
+            ],
+            clothing: [
+                "Bare-chested with tribal tattoos and fur loincloth",
+                "Bear pelt worn over shoulders, leather straps and bones",
+                "Scarred body, minimal gladiator harnesses, iron bracers",
+                "Torn linen pants, war paint across chest and face"
+            ],
+            weapons: ["Massive Greataxe", "Two hefty handaxes", "Giant tree trunk used as a club",
+                "Ancestral totem warhammer", "Dual spiked gauntlets"
+            ]
+        },
+        "Rogue": {
+            subclasses: ["Thief (D&D)", "Assassin (D&D)", "Arcane Trickster (D&D)", "Swashbuckler (D&D)",
+                "Assassination (WoW)", "Outlaw (WoW)", "Subtlety (WoW)", "Shadow (TenSura)", "Phantom",
+                "Soulknife"
+            ],
+            clothing: [
+                "Dark tight-fitting leather armor with face-covering cowl",
+                "Urban stealth garb with hidden dagger sheaths",
+                "Pirate-style coat and tricorn hat (Swashbuckler)",
+                "Shadowy ethereal wraps, barely visible silhouette"
+            ],
+            weapons: ["Twin venomous daggers", "Rapier and flintlock pistol", "Shadowy ethereal blades",
+                "Hand crossbow and rapier", "Kusarigama (chain sickle)"
+            ]
+        },
+        "Samurai": {
+            subclasses: ["Kijin Blademaster (TenSura)", "Ronin", "Shogun's Guard", "Iaijutsu Master",
+            "Oni Slayer"],
+            clothing: [
+                "Elegant traditional Hakama and Haori (anime style)",
+                "Ornate Samurai O-yoroi armor with demonic mask",
+                "Simple wanderer's kimono, slightly torn, straw hat"
+            ],
+            weapons: ["Flawless curved Katana (Nodachi)", "Dual Katana and Wakizashi", "Long Naginata polearm",
+                "Odachi greatsword with silk-wrapped hilt"
+            ]
+        },
+        "Demon Hunter": {
+            subclasses: ["Havoc (DPS)", "Vengeance (Tank)", "Fel Master", "Shadow Hunter"],
+            clothing: [
+                "Bare-chested with glowing fel-green tattoos, blindfolded",
+                "Spiked demon-hide armor, blindfold, folded demonic wings",
+                "Dark leather with spectral blindfold and runic brands"
+            ],
+            weapons: ["Dual curved Warglaives (Illidan style)", "Fel-infused twin blades", "Demonic chain whips"]
+        },
+        "Monk": {
+            subclasses: ["Way of the Open Hand", "Way of Shadow", "Way of the Drunken Master", "Brewmaster (WoW)",
+                "Mistweaver (WoW)", "Windwalker (WoW)", "Martial Artist (TenSura)", "Way of Mercy",
+                "Way of the Astral Self"
+            ],
+            clothing: [
+                "Simple martial arts Gi with prayer beads",
+                "Traveler's robes with a large keg on back (Brewmaster)",
+                "Dark ninja-like garb with face wrap (Shadow)",
+                "Flowing monk robes with celestial patterns"
+            ],
+            weapons: ["Bare hands wrapped in bandages glowing with Chi/Ki", "Heavy wooden staff", "Fist weapons / Knuckles",
+                "Nunchaku", "Ringed monk's staff"
+            ]
+        },
+        "Blood Hunter": {
+            subclasses: ["Order of the Ghostslayer", "Order of the Profane Soul", "Order of the Mutant",
+            "Order of the Lycan"],
+            clothing: [
+                "Dark leather trench coat, monster hunter aesthetic",
+                "Gothic witch hunter attire with wide-brimmed hat",
+                "Slightly torn clothes revealing beast-like features"
+            ],
+            weapons: ["Sword coated in burning blood magic", "Dual axes dripping crimson energy",
+            "Heavy repeating crossbow"]
+        },
+        "Hunter": {
+            subclasses: ["Hunter (D&D)", "Beast Master (D&D)", "Gloom Stalker (D&D)", "Beast Mastery (WoW)",
+                "Marksmanship (WoW)", "Survival (WoW)", "Horizon Walker", "Monster Slayer"
+            ],
+            clothing: [
+                "Forest camouflage cloak over scale mail",
+                "Dark stealthy leathers with a hood",
+                "Practical hunting gear with many pouches and quiver",
+                "Fur-lined ranger armor with animal motifs"
+            ],
+            weapons: ["Ornate Longbow with quiver", "Heavy dwarven gunpowder rifle", "Spear with animal companion",
+                "Dual curved scimitars", "Repeating crossbow"
+            ]
+        },
+        "Mage": {
+            subclasses: ["School of Evocation (D&D)", "School of Divination (D&D)", "Fire (WoW)", "Frost (WoW)",
+                "Arcane (WoW)", "Demon Lord Magic (TenSura)", "School of Illusion", "Chronomancy",
+                "School of Necromancy"
+            ],
+            clothing: [
+                "Elegant silk wizard robes with floating arcane runes",
+                "Regal Demon Lord formal coat with high collar (TenSura style)",
+                "Travel-worn dusty robes with many hidden pockets",
+                "Battle-mage armor with glowing crystal foci"
+            ],
+            weapons: ["Glowing wooden staff with floating crystal", "Ornate grimoire floating open",
+                "Wand and raw elemental magic in hand", "Arcane orb and dagger"
+            ]
+        },
+        "Warlock": {
+            subclasses: ["The Fiend (D&D)", "The Archfey (D&D)", "The Hexblade (D&D)", "Affliction (WoW)",
+                "Demonology (WoW)", "Destruction (WoW)", "Demon Summoner (TenSura)", "The Great Old One",
+                "The Genie"
+            ],
+            clothing: [
+                "Dark ominous robes with fel-green demonic patterns",
+                "Spiked sinister armor with dark horned cowl (Hexblade)",
+                "Elegant but unsettling fey-inspired garments",
+                "Tentacled void-touched robes (Great Old One)"
+            ],
+            weapons: ["Staff topped with glowing demonic skull", "Summoned shadowy Pact Blade",
+                "Green Fel-fire energy glowing in hands", "Eldritch Blast crackling from palm"
+            ]
+        },
+        "Priest": {
+            subclasses: ["Life Domain (D&D)", "Light Domain (D&D)", "War Domain (D&D)", "Holy (WoW)",
+                "Discipline (WoW)", "Shadow (WoW)", "Holy Church Bishop (TenSura)", "Twilight Domain",
+                "Order Domain"
+            ],
+            clothing: [
+                "Flowing pure white and gold holy vestments",
+                "Dark purple void-infused robes with shadow tentacles",
+                "Heavy armor draped with holy white vestments (War Domain)",
+                "Bishop's mitre and ornate ceremonial robes"
+            ],
+            weapons: ["Staff topped with glowing sun emblem", "Floating holy/void tome", "Wand and glowing orb",
+                "Holy Mace and heavy shield"
+            ]
+        },
+        "Shaman": {
+            subclasses: ["Elemental (WoW)", "Enhancement (WoW)", "Restoration (WoW)", "Spirit Caller",
+            "Totem Warrior"],
+            clothing: [
+                "Wolf-pelt cowl and intricate mail armor with tribal totems",
+                "Harness of leather and bones, elemental rocks floating around",
+                "Feathered headdress with storm motifs"
+            ],
+            weapons: ["Dual maces crackling with lightning and magma", "Heavy wooden staff channeling elements",
+                "Mace and wooden totem shield", "Doomhammer-style legendary hammer"
+            ]
+        },
+        "Druid": {
+            subclasses: ["Circle of the Moon (D&D)", "Circle of Spores (D&D)", "Balance (WoW)", "Feral (WoW)",
+                "Restoration (WoW)", "Dryad Protector (TenSura)", "Circle of Stars", "Circle of Wildfire"
+            ],
+            clothing: [
+                "Robes of woven leaves, vines, and flowers",
+                "Night Elf style leather armor with glowing moon motifs",
+                "Robes covered in glowing mushrooms and moss (Spores)",
+                "Bark-like natural armor with seasonal foliage"
+            ],
+            weapons: ["Wooden staff entangled with living glowing vines", "Curved sickle and nature magic",
+                "Glowing astral magic from hands", "Branch-like wand with blooming flowers"
+            ]
+        },
+        "Sorcerer": {
+            subclasses: ["Draconic Bloodline (D&D)", "Wild Magic (D&D)", "Shadow Magic (D&D)", "Divine Soul (D&D)",
+                "Storm Sorcery", "Aberrant Mind"
+            ],
+            clothing: [
+                "Fine silk clothes with subtle scaled pattern (Draconic)",
+                "Chaotic mismatched colorful robes (Wild Magic)",
+                "Ethereal dark wispy robes (Shadow)",
+                "Starlight-infused garments (Divine Soul)"
+            ],
+            weapons: ["Raw magical energy swirling around both hands", "Glowing crystal focus", "Dagger and raw magic",
+                "Staff crackling with unstable energy"
+            ]
+        },
+        "Artificer": {
+            subclasses: ["Alchemist", "Armorer", "Artillerist", "Battle Smith", "Forge Adept"],
+            clothing: [
+                "Leather apron covered in tools, goggles on forehead",
+                "High-tech magical steampunk power armor",
+                "Heavy trench coat with potion bandoliers",
+                "Clockwork-enhanced armor with gears"
+            ],
+            weapons: ["Magic-infused flintlock pistol", "Wrench and mechanical shield", "Mechanical construct companion",
+                "Arcane cannon on shoulder"
+            ]
+        },
+        "Evoker": {
+            subclasses: ["Devastation (WoW)", "Preservation (WoW)", "Augmentation (WoW)"],
+            clothing: [
+                "Ornate mail armor adorned with dragon scales and golden trim",
+                "Regal dragon-flight colored tabard and light armor",
+                "Scale-patterned robes flowing with draconic energy"
+            ],
+            weapons: ["Channeling red/blue dragonbreath from bare hands", "Magical bronze hourglass and green magic",
+                "Sophisticated magical staff with draconic motifs"
+            ]
+        },
+        "Bard": {
+            subclasses: ["College of Lore", "College of Valor", "College of Swords", "College of Glamour",
+                "College of Whispers", "College of Eloquence"
+            ],
+            clothing: [
+                "Flamboyant colorful noble clothes with feathered hat",
+                "Elegant and seductive stage performer outfit",
+                "Practical traveling leathers with brightly colored sash",
+                "Dark mysterious performer attire (Whispers)"
+            ],
+            weapons: ["Beautiful magical Lute", "Lyre and hidden rapier", "Dual scimitars for bladedance",
+                "Enchanted violin with bow-blade"
+            ]
+        },
+        "Necromancer": {
+            subclasses: ["Master of Undead", "Bone Carver", "Cult of the Damned", "Spirit Caller", "Blood Magus",
+                "Lich Aspirant"
+            ],
+            clothing: [
+                "Pitch black robes adorned with human bones and skulls",
+                "Tattered gray burial shrouds dripping with dark magic",
+                "Regal but rotting velvet robes with gold trim",
+                "Bone armor fused with necrotic flesh"
+            ],
+            weapons: ["Staff topped with glowing human skull", "Scythe dripping dark necrotic energy",
+                "Glowing jar containing trapped souls", "Bone wand with screaming faces"
+            ]
+        }
+    };
+
+    // ==================== FUNGSI UTAMA ====================
+
+    function checkCustom(selectId) {
+        const selectElement = document.getElementById(selectId);
+        const customContainer = document.getElementById(selectId + '-custom');
+        if (customContainer) {
+            customContainer.style.display = selectElement.value === "custom" ? "block" : "none";
+        }
+    }
+
+    function getValue(elementId) {
+        const selectElement = document.getElementById(elementId);
+        if (selectElement && selectElement.value === "custom") {
+            const customInput = document.querySelector(`#${elementId}-custom input`);
+            if (customInput && customInput.value.trim()) {
+                return customInput.value.trim();
+            }
+            // Fallback: ambil opsi pertama yang bukan custom
+            const firstRealOption = Array.from(selectElement.options).find(o => o.value !== 'custom');
+            return firstRealOption ? firstRealOption.value : "unspecified";
+        }
+        return selectElement ? selectElement.value : "unspecified";
+    }
+
+    function updateSubclassesAndGear() {
+        const mainClass = document.getElementById('mainClass').value;
+        const data = classData[mainClass];
+
+        if (!data) {
+            console.warn('No class data for:', mainClass);
+            return;
+        }
+
+        const updateDropdown = (id, items) => {
+            const select = document.getElementById(id);
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = '';
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item;
+                opt.textContent = item;
+                select.appendChild(opt);
+            });
+            const customOpt = document.createElement('option');
+            customOpt.value = 'custom';
+            customOpt.textContent = 'Custom...';
+            select.appendChild(customOpt);
+
+            // Coba pertahankan nilai sebelumnya jika masih ada
+            if (Array.from(select.options).some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            } else {
+                select.selectedIndex = 0;
+            }
+            checkCustom(id);
+        };
+
+        updateDropdown('subClass', data.subclasses);
+        updateDropdown('clothing', data.clothing);
+        updateDropdown('weapon', data.weapons);
+    }
+
+    function pickRandomOption(selectId) {
+        const selectElement = document.getElementById(selectId);
+        if (!selectElement) return;
+        const validOptions = Array.from(selectElement.options).filter(
+            opt => opt.value !== 'custom' && opt.tagName === 'OPTION' && !opt.disabled
+        );
+        if (validOptions.length > 0) {
+            const randomOpt = validOptions[Math.floor(Math.random() * validOptions.length)];
+            selectElement.value = randomOpt.value;
+        }
+        checkCustom(selectId);
+    }
+
+    function randomizeAll() {
+        // Randomize semua dropdown
+        ['gender', 'race', 'bodyType', 'hair', 'eyesFace'].forEach(pickRandomOption);
+        pickRandomOption('mainClass');
+        updateSubclassesAndGear();
+        ['subClass', 'clothing', 'weapon', 'accessory'].forEach(pickRandomOption);
+        ['alignment', 'pose', 'environment', 'artStyle', 'cameraAngle', 'lighting'].forEach(pickRandomOption);
+
+        // Randomize checkbox
+        document.getElementById('adoptCostumeCheckbox').checked = Math.random() > 0.75;
+
+        // Reset negative prompt ke default
+        document.getElementById('negativePrompt').value =
+            'ugly, deformed, extra limbs, blurry, watermark, text, signature, bad anatomy, low quality, jpeg artifacts';
+
+        generatePrompt();
+    }
+
+    function generatePrompt() {
+        // Ambil semua nilai
+        const gender = getValue('gender');
+        const race = getValue('race');
+        const bodyType = getValue('bodyType');
+        const hair = getValue('hair');
+        const eyesFace = getValue('eyesFace');
+        const mainClass = document.getElementById('mainClass').value;
+        const subClass = getValue('subClass');
+        const weapon = getValue('weapon');
+        const accessory = getValue('accessory');
+        const adoptCostume = document.getElementById('adoptCostumeCheckbox').checked;
+        const environment = getValue('environment');
+        const artStyle = getValue('artStyle');
+        const cameraAngle = getValue('cameraAngle');
+        const lighting = getValue('lighting');
+        const qualityLevel = document.getElementById('qualityLevel').value;
+        const negativePromptRaw = document.getElementById('negativePrompt').value.trim();
+
+        // Clothing logic
+        let clothingText;
+        const clothingValue = getValue('clothing');
+        const accessoryText = accessory !== "None" ? `, with ${accessory}` : "";
+
+        if (adoptCostume) {
+            clothingText =
+                `wearing the EXACT SAME costume, armor, and clothing as the uploaded reference image [UPLOAD YOUR IMAGE AND PASTE LINK HERE]${accessoryText}`;
+        } else {
+            clothingText = `wearing ${clothingValue}${accessoryText}`;
+        }
+
+        // Alignment & Vibe
+        const alignmentSelect = document.getElementById('alignment');
+        let alignmentName = alignmentSelect.value;
+        let alignmentVibe = "";
+        if (alignmentName === "custom") {
+            alignmentName = getValue('alignment');
+            alignmentVibe = alignmentName;
+        } else {
+            const selectedOpt = alignmentSelect.options[alignmentSelect.selectedIndex];
+            alignmentVibe = selectedOpt ? selectedOpt.getAttribute('data-vibe') || alignmentName : alignmentName;
+        }
+
+        const pose = getValue('pose');
+
+        // === SUSUN PROMPT (struktur lebih natural untuk AI image generator) ===
+        const subjectLine =
+            `A ${gender} ${race} ${mainClass} (${subClass}), with a ${bodyType} body, ${hair}, and ${eyesFace}.`;
+        const outfitLine = `They are ${clothingText}, and wielding a ${weapon}.`;
+        const poseLine = `Pose: ${pose}.`;
+        const alignmentLine = `Alignment: ${alignmentName}. Aura & Atmosphere: ${alignmentVibe}.`;
+        const sceneLine =
+            `Setting: ${environment}. Lighting: ${lighting}. Camera: ${cameraAngle}. Art Style: ${artStyle}.`;
+        const qualityLine = `Quality tags: ${qualityLevel}.`;
+
+        const fullPrompt = [
+            subjectLine,
+            outfitLine,
+            poseLine,
+            alignmentLine,
+            sceneLine,
+            qualityLine,
+            '--ar 3:4 --style fantasy',
+        ].join('\n\n');
+
+        // === NEGATIVE PROMPT ===
+        const defaultNegative =
+            'ugly, deformed, extra limbs, blurry, watermark, text, signature, bad anatomy, low quality, jpeg artifacts, worst quality, normal quality';
+        const finalNegative = negativePromptRaw || defaultNegative;
+
+        // === JSON ===
+        const jsonResult = {
+            character: {
+                identity: { gender, race, class_type: mainClass, specialization: subClass, alignment: alignmentName },
+                anatomy: { body_type: bodyType, head_and_hair: hair, face_and_expression: eyesFace },
+                equipment: {
+                    armor_clothing: adoptCostume ? "[ADOPT FROM UPLOADED IMAGE REFERENCE]" : clothingValue,
+                    accessories: accessory === "None" ? null : accessory,
+                    weapon: weapon,
+                    image_reference_active: adoptCostume,
+                },
+            },
+            scene_setup: {
+                pose_and_action: pose,
+                environmental_vibe: alignmentVibe,
+                environment: environment,
+                lighting: lighting,
+                camera_angle: cameraAngle,
+                art_style: artStyle,
+            },
+            image_settings: {
+                quality_tags: qualityLevel,
+                aspect_ratio: '3:4',
+                negative_prompt: finalNegative,
+            },
+            prompt_string: fullPrompt.replace(/\n\n/g, ' ').replace(/\n/g, ' '),
+        };
+
+        // === TAMPILKAN ===
+        document.getElementById('textOutput').textContent = fullPrompt;
+        document.getElementById('jsonOutput').textContent = JSON.stringify(jsonResult, null, 4);
+        document.getElementById('negativeOutput').textContent = finalNegative;
+    }
+
+    function copyText(elementId) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        const textToCopy = el.textContent || el.innerText || '';
+        if (!textToCopy.trim() || textToCopy.includes('Pilih opsi') || textToCopy === '{}') {
+            showToast('⚠️ Tidak ada konten untuk disalin!', 'bg-yellow-500');
+            return;
+        }
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            showToast('✅ Berhasil Disalin!', 'bg-green-500');
+        }).catch(() => {
+            // Fallback
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try { document.execCommand('copy');
+                showToast('✅ Berhasil Disalin!', 'bg-green-500'); } catch (e) { showToast('❌ Gagal menyalin.',
+                'bg-red-500'); }
+            document.body.removeChild(textArea);
+        });
+    }
+
+    function copyAllOutputs() {
+        const promptText = document.getElementById('textOutput').textContent || '';
+        const negativeText = document.getElementById('negativeOutput').textContent || '';
+        const combined = `=== PROMPT ===\n${promptText}\n\n=== NEGATIVE PROMPT ===\n${negativeText}`;
+        if (promptText.includes('Pilih opsi') && negativeText.includes('belum ada')) {
+            showToast('⚠️ Generate prompt terlebih dahulu!', 'bg-yellow-500');
+            return;
+        }
+        navigator.clipboard.writeText(combined).then(() => {
+            showToast('✅ Prompt + Negative Prompt Disalin!', 'bg-green-500');
+        }).catch(() => {
+            const textArea = document.createElement("textarea");
+            textArea.value = combined;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try { document.execCommand('copy');
+                showToast('✅ Disalin (fallback)!', 'bg-green-500'); } catch (e) { showToast('❌ Gagal.',
+                'bg-red-500'); }
+            document.body.removeChild(textArea);
+        });
+    }
+
+    function showToast(message, bgClass = 'bg-green-500') {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        toast.className = 'toast ' + bgClass;
+        toastMsg.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2800);
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+        updateSubclassesAndGear();
+        // Set default negative prompt
+        document.getElementById('negativePrompt').value =
+            'ugly, deformed, extra limbs, blurry, watermark, text, signature, bad anatomy, low quality, jpeg artifacts, worst quality';
+        generatePrompt();
+
+        // Tambahkan event listener untuk semua select yang punya custom
+        document.querySelectorAll('select').forEach(sel => {
+            sel.addEventListener('change', function() {
+                checkCustom(this.id);
+            });
+        });
+    });
+</script>
+</body>
+</html>
